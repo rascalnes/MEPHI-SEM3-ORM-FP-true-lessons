@@ -9,10 +9,10 @@ import java.util.Optional;
 
 public interface CourseRepository extends JpaRepository<Course, Long> {
 
-    @Query("select c from Course c left join fetch c.modules where c.id = :id")
+    @Query("select distinct c from Course c left join fetch c.modules where c.id = :id")
     Optional<Course> findWithModulesById(@Param("id") Long id);
 
-    @Query("select c from Course c left join fetch c.modules m left join fetch m.lessons where c.id = :id")
+    @Query("select distinct c from Course c left join fetch c.modules where c.id = :id")
     Optional<Course> findModulesWithLessonsByCourseId(@Param("id") Long id);
 
     @Query("select c from Course c where c.category.id = :categoryId")
