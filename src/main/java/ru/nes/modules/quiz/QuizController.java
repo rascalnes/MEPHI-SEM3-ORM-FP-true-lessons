@@ -6,6 +6,8 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import ru.nes.modules.quiz.dto.QuizRequest;
 import ru.nes.modules.quiz.dto.QuizResponse;
+import ru.nes.modules.quiz.dto.QuizTakeRequest;
+import ru.nes.modules.quiz.dto.QuizTakeResponse;
 
 import java.util.List;
 
@@ -46,5 +48,11 @@ public class QuizController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void delete(@PathVariable Long id) {
         quizService.delete(id);
+    }
+
+    @PostMapping("/{quizId}/take")
+    @ResponseStatus(HttpStatus.CREATED)
+    public QuizTakeResponse take(@PathVariable Long quizId, @Valid @RequestBody QuizTakeRequest request) {
+        return quizService.take(quizId, request);
     }
 }
