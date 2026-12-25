@@ -2,7 +2,12 @@ package ru.nes.modules.user;
 
 import jakarta.persistence.*;
 import lombok.*;
+import ru.nes.modules.coursereview.CourseReview;
+import ru.nes.modules.course.Course;
+import ru.nes.modules.enrollment.Enrollment;
 import ru.nes.modules.profile.Profile;
+import ru.nes.modules.quizsubmission.QuizSubmission;
+import ru.nes.modules.submission.Submission;
 
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -35,11 +40,29 @@ public class User {
     @Column(name = "created_at", nullable = false, updatable = false)
     private OffsetDateTime createdAt;
 
-    @OneToOne(mappedBy = "user", fetch = FetchType.LAZY, cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToOne(mappedBy = "user", fetch = FetchType.LAZY,
+            cascade = CascadeType.ALL, orphanRemoval = true)
     private Profile profile;
 
-    // Связи с Course/Enrollment/Submission/QuizSubmission/CourseReview добавим на следующих шагах
-    // Все коллекции — LAZY, чтобы воспроизвести LazyInitializationException
+    @OneToMany(mappedBy = "teacher", fetch = FetchType.LAZY)
+    @Builder.Default
+    private List<Course> coursesTaught = new ArrayList<>();
+
+    @OneToMany(mappedBy = "student", fetch = FetchType.LAZY)
+    @Builder.Default
+    private List<Enrollment> enrollments = new ArrayList<>();
+
+    @OneToMany(mappedBy = "student", fetch = FetchType.LAZY)
+    @Builder.Default
+    private List<Submission> submissions = new ArrayList<>();
+
+    @OneToMany(mappedBy = "student", fetch = FetchType.LAZY)
+    @Builder.Default
+    private List<QuizSubmission> quizSubmissions = new ArrayList<>();
+
+    @OneToMany(mappedBy = "student", fetch = FetchType.LAZY)
+    @Builder.Default
+    private List<CourseReview> reviews = new ArrayList<>();
 
     @PrePersist
     void prePersist() {

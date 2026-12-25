@@ -2,6 +2,10 @@ package ru.nes.modules.tag;
 
 import jakarta.persistence.*;
 import lombok.*;
+import ru.nes.modules.course.Course;
+
+import java.util.HashSet;
+import java.util.Set;
 
 @Entity
 @Table(name = "tags",
@@ -19,4 +23,8 @@ public class Tag {
 
     @Column(nullable = false, unique = true, length = 200)
     private String name;
+
+    @ManyToMany(mappedBy = "tags", fetch = FetchType.LAZY)
+    @Builder.Default
+    private Set<Course> courses = new HashSet<>();
 }
