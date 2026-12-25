@@ -72,4 +72,13 @@ public class GlobalExceptionHandler {
                 .body(ErrorResponse.of(400, "Bad Request",
                         "Malformed JSON request", req.getRequestURI()));
     }
+
+    @ExceptionHandler(org.springframework.web.servlet.resource.NoResourceFoundException.class)
+    public ResponseEntity<ErrorResponse> handleNoResource(
+            org.springframework.web.servlet.resource.NoResourceFoundException ex,
+            HttpServletRequest req) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ErrorResponse.of(404, "Not Found",
+                        "Resource not found: " + req.getRequestURI(), req.getRequestURI()));
+    }
 }
