@@ -24,10 +24,109 @@
 
 Все коллекции — `fetch = LAZY`; `@ManyToOne`/`@OneToOne` — явно `LAZY`. `spring.jpa.open-in-view=false` — сессия закрывается на границе сервиса, что позволяет воспроизвести `LazyInitializationException` и отработать `JOIN FETCH`/`@EntityGraph`.
 
+```mermaid
+erDiagram
+    User ||--|| Profile : "1-1"
+    User ||--o{ Course : "teacher"
+    User ||--o{ Enrollment : "student"
+    User ||--o{ Submission : "student"
+    User ||--o{ QuizSubmission : "student"
+    User ||--o{ CourseReview : "author"
+
+    Category ||--o{ Course : "has"
+    Course ||--o{ Module : "contains"
+    Course ||--o{ Enrollment : "has"
+    Course ||--o{ CourseReview : "has"
+    Course }o--o{ Tag : "course_tag"
+
+    Module ||--o{ Lesson : "contains"
+    Module ||--|| Quiz : "1-1"
+
+    Lesson ||--o{ Assignment : "has"
+    Assignment ||--o{ Submission : "has"
+
+    Quiz ||--o{ Question : "contains"
+    Question ||--o{ AnswerOption : "options"
+    Quiz ||--o{ QuizSubmission : "results"
+
+    User {
+        Long id
+        String email
+        String role
+    }
+    Profile {
+        Long id
+        String firstName
+        String lastName
+    }
+    Course {
+        Long id
+        String title
+    }
+    Module {
+        Long id
+        String title
+    }
+    Lesson {
+        Long id
+        String title
+    }
+    Assignment {
+        Long id
+        Integer maxScore
+    }
+    Submission {
+        Long id
+        Integer score
+    }
+    Quiz {
+        Long id
+        String title
+    }
+    Question {
+        Long id
+        String text
+    }
+    AnswerOption {
+        Long id
+        String text
+        Boolean isCorrect
+    }
+    Enrollment {
+        Long id
+    }
+    QuizSubmission {
+        Long id
+        Integer score
+    }
+    CourseReview {
+        Long id
+        Integer rating
+    }
+    Category {
+        Long id
+        String name
+    }
+    Tag {
+        Long id
+        String name
+    }
+```
+
 ## Запуск через Docker
 
 ```bash
-docker compose up --build
+docker compose up -d --build
+```
+
+Подождать несколько секунд (~15 секунд).
+
+```powershell
+Start-Sleep -Seconds 15
+```
+
+```bash
+sleep 15
 ```
 
 - `db` (PostgreSQL) и `app` — в одной сети, `app` стартует после `db: service_healthy`.
@@ -88,7 +187,7 @@ curl -X POST http://localhost:8181/api/quizzes/1/take \
   -d '{"studentId":2,"answers":{"1":[1]}}'
 ```
 
-В PowerShell — через `Invoke-RestMethod` или `curl.exe --data-binary @body.json` (тело в файле).
+В PowerShell — через `Invoke-RestMethod` или `curl.exe --data-binary @body.json` (тело в файле - {"name":"Teacher","email":"t@x.com","role":"TEACHER"}).
 
 **Ошибки:** 404 (`NotFoundException`), 409 (`ConflictException` — дубликаты, запрет удаления с зависимостями), 400 (`ValidationException` / `MethodArgumentNotValidException` / `HttpMessageNotReadableException`), 500 — fallback. Всё централизованно в `GlobalExceptionHandler`.
 
@@ -137,6 +236,25 @@ docker compose down -v
 docker compose up -d --build
 ```
 
+То же самое в bash (Linux/macOS):
+
+```bash
+mvn clean test
+mvn clean package -DskipTests
+docker compose down -v
+docker compose up -d --build
+```
+
+Подождать несколько секунд (~15 секунд).
+
+```powershell
+Start-Sleep -Seconds 15
+```
+
+```bash
+sleep 15
+```
+
 Логи приложения (после старта контейнеров):
 
 ```bash
@@ -152,6 +270,11 @@ Invoke-RestMethod http://localhost:8181/api/courses | ConvertTo-Json -Depth 5
 Invoke-RestMethod http://localhost:8181/api/users   | ConvertTo-Json -Depth 5
 ```
 
+```bash
+curl -s http://localhost:8181/api/courses | jq .
+curl -s http://localhost:8181/api/users   | jq .
+```
+
 Должны быть 2 курса и 2 пользователя из `DataInitializer`.
 
 **Swagger:**
@@ -160,4 +283,14 @@ Invoke-RestMethod http://localhost:8181/api/users   | ConvertTo-Json -Depth 5
 curl.exe -s -o NUL -w "%{http_code}" http://localhost:8181/swagger-ui.html
 ```
 
+```bash
+curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8181/swagger-ui.html
+```
+
 Ожидаемо: `200` (или `302` → редирект на `swagger-ui/index.html` — тоже ок).
+
+Не оставлять запущенные контейнеры/тома
+
+```bash
+docker compose down -v
+```
