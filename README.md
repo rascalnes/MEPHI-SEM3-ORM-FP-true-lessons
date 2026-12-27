@@ -24,6 +24,8 @@
 
 Все коллекции — `fetch = LAZY`; `@ManyToOne`/`@OneToOne` — явно `LAZY`. `spring.jpa.open-in-view=false` — сессия закрывается на границе сервиса, что позволяет воспроизвести `LazyInitializationException` и отработать `JOIN FETCH`/`@EntityGraph`.
 
+ER-иаграмма (иллюстративная):
+
 ```mermaid
 erDiagram
     User ||--|| Profile : "1-1"
@@ -56,8 +58,8 @@ erDiagram
     }
     Profile {
         Long id
-        String firstName
-        String lastName
+        String bio
+        String avatarUrl
     }
     Course {
         Long id
