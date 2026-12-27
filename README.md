@@ -187,7 +187,7 @@ curl -X POST http://localhost:8181/api/quizzes/1/take \
   -d '{"studentId":2,"answers":{"1":[1]}}'
 ```
 
-В PowerShell — через `Invoke-RestMethod` или `curl.exe --data-binary @body.json` (тело в файле - {"name":"Teacher","email":"t@x.com","role":"TEACHER"}).
+В PowerShell — через `Invoke-RestMethod` или `curl.exe --data-binary @body.json` (тело в файле).
 
 **Ошибки:** 404 (`NotFoundException`), 409 (`ConflictException` — дубликаты, запрет удаления с зависимостями), 400 (`ValidationException` / `MethodArgumentNotValidException` / `HttpMessageNotReadableException`), 500 — fallback. Всё централизованно в `GlobalExceptionHandler`.
 
@@ -294,3 +294,49 @@ curl -s -o /dev/null -w "%{http_code}\n" http://localhost:8181/swagger-ui.html
 ```bash
 docker compose down -v
 ```
+
+## Скриншоты работы
+
+### 1. Запуск в Docker и проверка API
+
+Контейнеры `app` и `db` подняты (`healthy`), проброс портов `8181→8080` и `5433→5432`, `curl /api/courses` возвращает 2 демо-курса.
+
+![Docker up и curl /api/courses](docs/screenshots/001_1.png)
+
+Проверка состояния контейнеров и ответа API.
+
+![Docker compose ps и структура ответа](docs/screenshots/001_2.png)
+
+### 2. Локальный запуск
+
+Swagger UI доступен на `http://localhost:8181/swagger-ui/index.html`, сервер `http://localhost:8181`, видны `user-controller`, `tag-controller` и др.
+
+![Swagger UI: OpenAPI definition](docs/screenshots/002_1.png)
+
+Список эндпоинтов OpenAPI 3.0.
+
+![Swagger UI: список эндпоинтов](docs/screenshots/002_2.png)
+
+### 3. Прохождение теста (`POST /api/quizzes/1/take`)
+
+Запрос `POST /api/quizzes/1/take` с `studentId=2` и `answers: {"1":[1]}`; ответ: `score=100`, `correct=1`, `total=1`, `perQuestion: {"1":true}`.
+
+![curl take](docs/screenshots/003.png)
+
+### 4. Тесты (`mvn clean test`)
+
+Все **32 теста** пройдены (`Failures: 0, Errors: 0, Skipped: 0`), `BUILD SUCCESS`: `IntegrationCrudTest` (11), `LazyLoadingTest` (4), `EnrollmentServiceTest` (3), `QuizServiceTest` (6), `SubmissionServiceTest` (3), `UserServiceTest` (5).
+
+![mvn clean test](docs/screenshots/004.png)
+
+### 5. Проверка API через PowerShell
+
+`Invoke-RestMethod /api/courses` и `/api/users` возвращают 2 курса и 2 пользователя из `DataInitializer` (`teacher@truelessons.local`, `student@truelessons.local`).
+
+![Invoke-RestMethod courses/users](docs/screenshots/005.png)
+
+### 6. Проверка Swagger (HTTP-запросы)
+
+`curl.exe` и `curl` возвращают `302` на `swagger-ui.html` (редирект на `swagger-ui/index.html` — ожидаемо).
+
+![curl swagger-ui.html](docs/screenshots/006.png)
